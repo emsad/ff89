@@ -497,7 +497,9 @@ window.ffInvia=function(form,done){
     .catch(errore);
 };
 /* ---------- statistiche ---------- */
-if(CFG.umami&&CFG.umami.id){
+/* Conta solo visitatori in Italia (fuso orario italiano) e niente browser automatici: i bot esteri restano fuori dalle statistiche. */
+function ffContabile(){try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(['Europe/Rome','Europe/San_Marino','Europe/Vatican'].indexOf(tz)<0)return false;if(navigator.webdriver)return false;if(/^zh/i.test(navigator.language||''))return false}catch(e){return false}return true}
+if(CFG.umami&&CFG.umami.id&&ffContabile()){
   var u=document.createElement('script');u.defer=true;u.src=CFG.umami.script;u.setAttribute('data-website-id',CFG.umami.id);document.head.appendChild(u);
 }
 function clarity(){
