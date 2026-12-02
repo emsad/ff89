@@ -508,9 +508,17 @@ window.ffInvia=function(form,done){
 /* Conta solo visitatori in Italia (fuso orario italiano) e niente browser automatici: i bot esteri restano fuori dalle statistiche. */
 function ffContabile(){try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(['Europe/Rome','Europe/San_Marino','Europe/Vatican'].indexOf(tz)<0)return false;if(navigator.webdriver)return false;if(/^zh/i.test(navigator.language||''))return false}catch(e){return false}return true}
 if(CFG.umami&&CFG.umami.id&&ffContabile()){
-  var u=document.createElement('script');u.defer=true;u.src=CFG.umami.script;u.setAttribute('data-website-id',CFG.umami.id);document.head.appendChild(u);
+  var u=document.createElement('script');u.defer=true;u.src=CFG.umami.script;u.setAttribute('data-website-id',CFG.umami.id);
+  u.setAttribute('data-domains','fabiofregoni.com');u.setAttribute('data-performance','true');u.setAttribute('data-errors','true');
+  document.head.appendChild(u);
+}
+/* Registratore Umami (replay e heatmap): solo con consenso alle statistiche e solo per i visitatori contati. */
+function registratore(){
+  if(!(CFG.umami&&CFG.umami.id&&ffContabile())||window.__ffRec)return;window.__ffRec=1;
+  var r=document.createElement('script');r.defer=true;r.src=CFG.umami.script.replace(/script\.js$/,'recorder.js');r.setAttribute('data-website-id',CFG.umami.id);document.head.appendChild(r);
 }
 function clarity(){
+  registratore();
   if(!CFG.clarity||window.clarity)return;
   (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",CFG.clarity);
 }
