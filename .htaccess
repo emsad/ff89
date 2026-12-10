@@ -7,6 +7,9 @@ RewriteRule ^(.*)$ https://fabiofregoni.com/$1 [R=301,L]
 # chi apre /ff-sito/ direttamente viene riportato all'indirizzo pulito
 RewriteCond %{THE_REQUEST} \s/ff-sito/([^\s?]*)
 RewriteRule ^ /%1 [R=301,L]
+# vecchi indirizzi WordPress rimasti senza destinazione: paginazione del blog e feed
+RewriteRule ^blog/page/[0-9]+/?$ /blog/ [R=301,L]
+RewriteRule ^(.+/)?feed/?$ /blog/ [R=301,L]
 </IfModule>
 
 AddType text/vtt .vtt
