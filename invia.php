@@ -56,7 +56,20 @@ $dati = [
     'Budget' => campo('budget', 80),
     'Quando partire' => campo('quando', 80),
     'Messaggio' => campo('messaggio', 4000),
+    'Allegato' => '',
 ];
+
+// allegato facoltativo (un file, max 8 MB), visibile con analisi-file.php
+if (!empty($_FILES['file']['name']) && is_string($_FILES['file']['name']) && $_FILES['file']['error'] === UPLOAD_ERR_OK && $_FILES['file']['size'] <= 8 * 1024 * 1024) {
+    $ext = strtolower(pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION));
+    if (in_array($ext, ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'], true)) {
+        $tok = bin2hex(random_bytes(16));
+        $dirf = $cartella . '/analisi/' . $tok;
+        @mkdir($dirf, 0750, true);
+        $nomef = substr(preg_replace('~[^a-zA-Z0-9._-]+~', '-', pathinfo($_FILES['file']['name'], PATHINFO_FILENAME)), 0, 60) . '.' . $ext;
+        if (@move_uploaded_file($_FILES['file']['tmp_name'], $dirf . '/' . $nomef)) $dati['Allegato'] = $nomef . ' — https://fabiofregoni.com/analisi-file.php?k=' . $tok;
+    }
+}
 $pagina = campo('pagina', 160);
 $url = campo('url', 500);
 $utm = array_filter(['source' => campo('utm_source', 120), 'medium' => campo('utm_medium', 120), 'campaign' => campo('utm_campaign', 160)]);
