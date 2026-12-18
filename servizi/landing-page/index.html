@@ -456,10 +456,10 @@ window.addEventListener('load',function(){setTimeout(run,200)});var rt;window.ad
 })();
 </script></template> <script>(function(){var B=document.body,d=matchMedia("(min-width:861px)").matches,v=document.getElementById("v-d");if(d){B.className="pg-servizio-landing-page desk";v.querySelectorAll("[data-solo=m]").forEach(function(e){e.remove()});v.querySelectorAll("script[data-run]").forEach(function(o){var n=document.createElement("script");n.text=o.text;o.replaceWith(n)})}else{v.remove();B.className="";var f=document.importNode(document.getElementById("v-m").content,true);f.querySelectorAll("[data-solo=d]").forEach(function(e){e.remove()});f.querySelectorAll("[data-mattrs]").forEach(function(e){var o=JSON.parse(e.getAttribute("data-mattrs"));for(var k in o){if(o[k]===null)e.removeAttribute(k);else e.setAttribute(k,o[k])}e.removeAttribute("data-mattrs")});B.appendChild(f)}matchMedia("(min-width:861px)").addEventListener("change",function(){location.reload()});if(!matchMedia("(prefers-reduced-motion: reduce)").matches)addEventListener("load",function(){dispatchEvent(new Event("resize"))})})();</script> <div id="ffc" class="ffc" role="dialog" aria-live="polite" aria-label="Preferenze cookie" aria-hidden="true">
   <p class="ffc-t">Cookie, solo se vuoi.</p>
-  <p class="ffc-p">Il sito usa cookie tecnici e statistiche anonime senza cookie. Con il tuo consenso attivo anche Microsoft Clarity, che mi mostra in forma anonima come viene usato il sito per migliorarlo. <a href="/cookie/">Cookie policy</a></p>
+  <p class="ffc-p">Il sito usa cookie tecnici e statistiche anonime senza cookie. Con il tuo consenso attivo anche Google Analytics e Microsoft Clarity, che mi mostrano in forma anonima come viene usato il sito per migliorarlo. <a href="/cookie/">Cookie policy</a></p>
   <div class="ffc-b"><button type="button" class="ffc-no" data-no>Rifiuta</button><button type="button" class="ffc-si" data-si>Accetta</button></div>
 </div>
- <script>window.FF_CFG={"email":"info@fabiofregoni.com","umami":{"script":"https://stats.fabiofregoni.com/script.js","id":"4ad0c68f-66cd-4859-866a-cc97d29e3e14"},"clarity":"j3wfmfmqj3"};/* Servizi del sito: invio dei form, banner cookie, statistiche (Umami senza cookie, Clarity solo con consenso). */
+ <script>window.FF_CFG={"email":"info@fabiofregoni.com","umami":{"script":"https://stats.fabiofregoni.com/script.js","id":"4ad0c68f-66cd-4859-866a-cc97d29e3e14"},"clarity":"j3wfmfmqj3","ga":"G-L2G8K4BYD8"};/* Servizi del sito: invio dei form, banner cookie, statistiche (Umami senza cookie, Clarity solo con consenso). */
 (function(){
 var CFG=window.FF_CFG||{};
 /* ---------- invio delle richieste ---------- */
@@ -484,7 +484,7 @@ window.ffInvia=function(form,done){
     .then(function(r){return r.json()})
     .then(function(j){
       if(!j||!j.ok)throw new Error('ko');
-      try{if(window.umami)umami.track('richiesta-inviata',{pagina:String(fd.get('pagina')||'')})}catch(e){}
+      try{if(window.umami)umami.track('richiesta-inviata',{pagina:String(fd.get('pagina')||'')})}catch(e){}try{if(window.__ffGa)gtag('event','generate_lead',{pagina:location.pathname,modulo:'contatti',servizio:String(fd.get('servizio')||'')})}catch(e){}
       setTimeout(function(){location.href='/grazie/'},700);
     })
     .catch(errore);
@@ -502,8 +502,30 @@ function registratore(){
   if(!(CFG.umami&&CFG.umami.id&&ffContabile())||window.__ffRec)return;window.__ffRec=1;
   var r=document.createElement('script');r.defer=true;r.src=CFG.umami.script.replace(/script\.js$/,'recorder.js');r.setAttribute('data-website-id',CFG.umami.id);document.head.appendChild(r);
 }
+/* Google Analytics 4: solo con consenso alle statistiche. */
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=window.gtag||gtag;
+function ga4(){
+  if(!CFG.ga||window.__ffGa||!ffContabile())return;window.__ffGa=1;
+  var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+CFG.ga;document.head.appendChild(g);
+  window.gtag('js',new Date());window.gtag('config',CFG.ga);
+}
+/* Un evento va a Umami e, se c'è il consenso, anche a Google Analytics. */
+window.ffEvento=function(nome,dati,soloGa){dati=dati||{};try{if(!soloGa&&window.umami)umami.track(nome,dati)}catch(e){}try{if(window.__ffGa)window.gtag('event',nome,dati)}catch(e){}};
+/* Registra da solo ogni clic su link e pulsanti. */
+document.addEventListener('click',function(e){
+  var el=e.target.closest&&e.target.closest('a,button,[role=button],label.btn');if(!el)return;
+  var testo=(el.getAttribute('aria-label')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,80);
+  var href=el.getAttribute&&el.getAttribute('href')||'';var nome='click_pulsante',d={testo:testo,pagina:location.pathname};
+  if(/wa\.me|whatsapp\.com/i.test(href))nome='click_whatsapp';
+  else if(/^tel:/i.test(href))nome='click_telefono';
+  else if(/^mailto:/i.test(href))nome='click_email';
+  else if(/\.(pdf|zip|docx?|xlsx?|pptx?)(\?|$)/i.test(href)){nome='file_download';d.file=href.split('/').pop()}
+  else if(/^https?:/i.test(href)&&href.indexOf(location.hostname)<0){nome='click_esterno';d.destinazione=href.slice(0,120)}
+  else if(el.tagName==='A'&&!el.classList.contains('btn')&&!el.hasAttribute('data-umami-event')){nome='click_link';d.destinazione=href.slice(0,120)}
+  window.ffEvento(nome,d,el.hasAttribute('data-umami-event'));
+},true);
 function clarity(){
-  registratore();
+  registratore();ga4();
   if(!CFG.clarity||window.clarity)return;
   (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script",CFG.clarity);
 }
@@ -515,7 +537,7 @@ function salva(v){try{localStorage.setItem(K,v)}catch(e){}}
 function chiudi(){box.classList.remove('on');box.setAttribute('aria-hidden','true')}
 function apri(){box.classList.add('on');box.removeAttribute('aria-hidden')}
 function cancellaClarity(){
-  document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(/^_cl(ck|sk)$|^CLID$|^MUID$/.test(n)){['',';domain=.'+location.hostname.replace(/^www\./,'')].forEach(function(d){document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+d})}});
+  document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(/^_cl(ck|sk)$|^CLID$|^MUID$|^_ga/.test(n)){['',';domain=.'+location.hostname.replace(/^www\./,'')].forEach(function(d){document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+d})}});
 }
 if(box){
   box.querySelector('[data-si]').addEventListener('click',function(){var prima=scelta;salva('si');scelta='si';chiudi();clarity()});
