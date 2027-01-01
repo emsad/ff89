@@ -13,13 +13,14 @@ if ($via === '/robots.txt') { header('Content-Type: text/plain'); exit("User-age
 if ($via === '/') { header('Location: /pannello'); exit; }
 if (preg_match('~^/pannello(/.*)?$~', $via, $m)) { require __DIR__ . '/pannello.php'; exit; }
 require __DIR__ . '/pubblica.php';
-if (preg_match('~^/[a-z0-9-]*?-?([a-f0-9]{16})(/lettura|/accetta)?/?$~', $via, $m)) {
+if (preg_match('~^/[a-z0-9-]*?-?([a-f0-9]{16})(/lettura|/accetta|/dati\.json)?/?$~', $via, $m)) {
     $p = q('SELECT * FROM preventivi WHERE token=?', [$m[1]])->fetch();
     $visibile = $p && (in_array($p['stato'], ['pubblicato', 'accettato'], true) || (sessione() && $p['stato'] !== null));
     if ($visibile) {
         $az = $m[2] ?? '';
         if ($az === '/lettura' && $post) { registra($p); exit; }
         if ($az === '/accetta' && $post) { accetta($p); exit; }
+        if ($az === '/dati.json') { header('Content-Type: application/json; charset=utf-8'); echo json_encode(dati_crm($p), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT); exit; }
         if ($az === '') { pagina($p); exit; }
     }
 }

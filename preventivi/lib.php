@@ -89,6 +89,18 @@ function crea_o_salva($in, $id = 0) {
     q('INSERT INTO preventivi(cliente,oggetto,data,scade,totale,dati,modificato,token,creato) VALUES(?,?,?,?,?,?,?,?,?)', [...$v, bin2hex(random_bytes(8)), adesso()]);
     return (int)db()->lastInsertId();
 }
+// il preventivo in dati, per il CRM: solo ciò che il cliente vede già nella pagina; non conta come visita
+function dati_crm($p) {
+    $d = json_decode($p['dati'], true); $ac = $d['acconto'] > 0 && $d['acconto'] < 100 ? round($p['totale'] * $d['acconto'] / 100, 2) : 0;
+    $piano = fn($s) => trim(preg_replace('~\*\*(.+?)\*\*~u', '$1', $s));
+    $att = [];
+    foreach ($d['sezioni'] as $s) { $v = []; foreach (explode("\n", $s['testo']) as $r) if (trim($r) !== '') $v[] = $piano(preg_replace('~^\s*[-•]\s+~u', '', $r)); $att[] = ['titolo' => titolo_piano($s['titolo']), 'voci' => $v]; }
+    return ['numero' => sprintf('%03d', $p['id']) . '/' . substr($p['data'], 0, 4), 'cliente' => $p['cliente'], 'titolo' => titolo_piano($p['oggetto']), 'stato' => scaduto($p) ? 'scaduto' : $p['stato'],
+        'data' => $p['data'], 'valido_fino_al' => $p['scade'], 'accettato_il' => $p['accettazione'] ? json_decode($p['accettazione'], true)['quando'] : null, 'valuta' => 'EUR', 'totale' => (float)$p['totale'],
+        'acconto' => (float)$ac, 'saldo' => round($p['totale'] - $ac, 2), 'canone_annuale_dal_secondo_anno' => (float)canone($d),
+        'voci' => array_map(fn($v) => ['nome' => $v['nome'], 'descrizione' => $piano($v['testo']), 'prezzo' => $v['omaggio'] ? 0.0 : ($v['prezzo'] > 0 ? (float)$v['prezzo'] : null), 'tipo' => $v['omaggio'] ? 'omaggio' : ($v['prezzo'] > 0 ? 'prezzo' : 'da_quotare'), 'annuale' => !empty($v['annuale'])], $d['voci']),
+        'attivita' => $att, 'link' => indirizzo($p)];
+}
 function slug($s) { $s = strtr(mb_strtolower($s), ['à' => 'a', 'è' => 'e', 'é' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u']); return trim(preg_replace('~[^a-z0-9]+~', '-', $s), '-') ?: 'preventivo'; }
 function indirizzo($p) { return base() . '/' . slug($p['cliente']) . '-' . $p['token']; }
 function base() { return PHP_SAPI === 'cli' ? 'https://preventivi.fabiofregoni.com' : (https() ? 'https' : 'http') . '://' . preg_replace('~[^a-z0-9.:-]~i', '', $_SERVER['HTTP_HOST'] ?? 'preventivi.fabiofregoni.com'); }
