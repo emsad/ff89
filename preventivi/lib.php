@@ -32,19 +32,19 @@ function titolo($s) { return preg_replace('~\*(.+?)\*~u', '<em>$1</em>', h($s));
 function titolo_piano($s) { return str_replace('*', '', (string)$s); }
 function inline($s) { return preg_replace('~\*\*(.+?)\*\*~u', '<strong>$1</strong>', h($s)); }
 // righe normali = paragrafi, "- " = elenco, "## " = sottotitolo, **grassetto**
-function elenco_html($v) {
+function elenco_html($v, $ic = false) {
     $et = '~^\*\*(.+?):?\*\*:?\s+(.+)$~u';
     if (count($v) > 1 && count(preg_grep($et, $v)) === count($v)) {
         $o = '<dl class="punti">';
-        foreach ($v as $x) { preg_match($et, $x, $m); $o .= '<div><dt>' . h($m[1]) . '</dt><dd>' . inline(mb_strtoupper(mb_substr($m[2], 0, 1)) . mb_substr($m[2], 1)) . '</dd></div>'; }
+        foreach ($v as $x) { preg_match($et, $x, $m); $o .= '<div>' . ($ic ? icona($m[1]) : '') . '<dt>' . h($m[1]) . '</dt><dd>' . inline(mb_strtoupper(mb_substr($m[2], 0, 1)) . mb_substr($m[2], 1)) . '</dd></div>'; }
         return $o . '</dl>';
     }
     $brevi = count($v) > 2 && !array_filter($v, fn($x) => mb_strlen($x) > 34);
-    return '<ul' . ($brevi ? ' class="brevi"' : '') . '>' . implode('', array_map(fn($x) => '<li>' . inline($x) . '</li>', $v)) . '</ul>';
+    return '<ul' . ($brevi ? ' class="brevi"' : '') . '>' . implode('', array_map(fn($x) => '<li>' . ($ic ? icona($x) : '') . inline($x) . '</li>', $v)) . '</ul>';
 }
-function testo($s) {
+function testo($s, $ic = false) {
     $o = ''; $li = []; $p = [];
-    $chiudi = function () use (&$o, &$p, &$li) { if ($p) $o .= '<p>' . implode('<br>', $p) . '</p>'; if ($li) $o .= elenco_html($li); $p = $li = []; };
+    $chiudi = function () use (&$o, &$p, &$li, $ic) { if ($p) $o .= '<p>' . implode('<br>', $p) . '</p>'; if ($li) $o .= elenco_html($li, $ic); $p = $li = []; };
     foreach (explode("\n", str_replace("\r", '', (string)$s)) as $r) {
         $r = trim($r);
         if (preg_match('~^[-•]\s+(.*)$~u', $r, $m)) { if ($p) $chiudi(); $li[] = $m[1]; }

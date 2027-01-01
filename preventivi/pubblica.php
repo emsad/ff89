@@ -1,5 +1,6 @@
 <?php
 if (!defined('FF')) { http_response_code(404); exit; }
+require_once __DIR__ . '/icone.php';
 function testata($t, $css = 'stile', $extra = '') {
     echo '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($t) . '</title><link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/' . $css . '.css?v=' . filemtime(__DIR__ . "/static/$css.css") . '">' . $extra . '</head><body>';
 }
@@ -20,7 +21,7 @@ function parte($s, $i, $attr) {
     $pagine = $solo && mb_stripos($s['titolo'], 'pagin') !== false && !array_filter($righe, fn($x) => mb_strlen($x) > 40 || strpos($x, '**') !== false);
     echo '<section class="riga" id="p' . $i . '"' . $attr . '><span class="n">' . sprintf('%02d', $i) . '</span><h3>' . h(titolo_piano($s['titolo'])) . '</h3><div class="corpo">';
     if ($pagine) { echo '<ul class="schizzi">'; foreach ($righe as $x) { $n = trim(mb_substr($x, 1)); echo '<li>' . schizzo($n) . '<span>' . h($n) . '</span></li>'; } echo '</ul>'; }
-    else echo testo($s['testo']);
+    else echo testo($s['testo'], true);
     echo '</div></section>';
 }
 // $mappa = statistiche: colora le parti in base al tempo di lettura (solo pannello)

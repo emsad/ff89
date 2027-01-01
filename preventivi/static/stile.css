@@ -66,10 +66,13 @@ h1{font-size:min(38px,calc(100cqw/var(--l,10)/.52));line-height:1.12;margin:24px
 .secondo .piano{padding-top:72px;padding-bottom:64px}
 .presenta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:end;margin-bottom:44px;padding-inline:24px}
 .presenta h2{font-size:clamp(44px,6.4vw,76px);line-height:.95}.intro{font-size:18px}
-.comprende .capi,.comprende .riga{grid-template-columns:44px minmax(0,4fr) minmax(0,8fr)}
+.comprende .capi,.comprende .riga{grid-template-columns:44px 184px minmax(0,1fr);column-gap:20px}
 .comprende .riga:nth-of-type(even){background:var(--zebra)}
-.comprende .punti{display:grid;grid-template-columns:1fr 1fr;gap:18px 32px}
-.comprende .riga h3{font:700 23px/1.15 var(--head);letter-spacing:-.03em}
+.comprende .punti{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}
+.comprende .riga h3{font:700 23px/1.15 var(--head);letter-spacing:-.03em;text-wrap:balance}.comprende .riga>h3{max-width:172px}
+.icona{width:42px;height:42px;padding:10px;border-radius:10px;background:#ffe6db;fill:none;stroke:var(--arancio-t);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.comprende .punti>div{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 14px;align-content:start}.comprende .punti .icona{grid-row:1/3}.comprende .punti dd{grid-column:2}
+.comprende .corpo li:has(.icona){padding-left:56px;min-height:42px;display:flex;align-items:center}.comprende .corpo li:has(.icona)+li{margin-top:12px}.comprende .corpo li:has(.icona):before{display:none}.comprende li .icona{position:absolute;left:0;top:0}
 .corpo .schizzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px}
 .corpo .schizzi li{padding:0;margin:0;font-weight:600;color:var(--ink)}.corpo .schizzi li:before{display:none}
 .schizzi svg{display:block;width:100%;background:#fff;border:1px solid #0d0f1426;border-radius:8px;margin-bottom:6px}
@@ -97,7 +100,7 @@ input:not([type=checkbox]):not([type=hidden]){display:block;width:100%;height:52
 .testa{grid-template-columns:minmax(0,1fr);padding-top:36px}.titolo{order:-1}.parola{padding-top:40px}.scheda{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;padding:24px;align-items:start}.tessera{width:84px;height:84px;margin:0}.tessera img{width:56px}
 .conti,.presenta,.accetta:has(.modulo){grid-template-columns:minmax(0,1fr)}.conti{padding-left:0}.totale{order:-1}.dovuto{padding-inline:24px}
 .contatti{grid-template-columns:1fr}.comprende .punti{grid-template-columns:1fr}
-.comprende .riga{grid-template-columns:36px minmax(0,1fr)}.comprende .riga .corpo{grid-column:2;margin-top:12px}.comprende .capi{grid-template-columns:36px minmax(0,1fr)}.comprende .capi span:nth-child(3){display:none}}
+.comprende .riga{grid-template-columns:36px minmax(0,1fr)}.comprende .riga>h3{max-width:none}.comprende .riga .corpo{grid-column:2;margin-top:16px}.comprende .capi{grid-template-columns:36px minmax(0,1fr)}.comprende .capi span:nth-child(3){display:none}}
 @media screen and (max-width:560px){:root{--largo:100vw}.foglio{margin:0 0 16px;box-shadow:none}.guida .dentro{width:calc(100% - 32px)}.guida nav .leggero{display:none}
 .testa+.piano{margin-inline:0;padding:12px 12px 40px;border-radius:22px 22px 0 0}.piano{padding-inline:12px}.secondo .piano{padding-top:48px}.presenta,.dovuto{padding-inline:12px}.sotto{margin-inline:12px}
 .breve div{padding:2px 10px}.breve dt{font-size:15px}.breve dd{font-size:16px;line-height:1.3}
@@ -115,5 +118,5 @@ h2 em{background:none!important;color:var(--arancio)!important}
 .conti{grid-template-columns:5fr 7fr;gap:9mm;padding:3mm 0 0 5mm;break-inside:avoid}.totale{order:0}.dovuto{padding:2mm 0 0}.dovuto p{font-size:10pt}.dovuto b{font-size:25pt;padding:0 0 2mm;margin-bottom:2mm}.parziale{padding:2mm 5mm}.somma{background:#ff4d00;font-size:19pt;padding:3.4mm 5mm;border-radius:2mm}.canone{padding:2.5mm 5mm 0}.nota{font-size:8.5pt;padding:1mm 5mm 0}
 .sotto{grid-template-columns:1fr 1fr;gap:9mm;margin:3mm 5mm 0;padding-top:3mm;break-inside:avoid}.sotto h2{font-size:12.5pt;margin-bottom:1.2mm}.banca{gap:.6mm;margin-bottom:2mm}.banca div{grid-template-columns:21mm minmax(0,1fr)}
 .contatti{grid-template-columns:repeat(3,auto);font-size:9pt;padding:3mm 9mm;border-bottom-width:4mm;break-inside:avoid}.contatti p{gap:3mm}.contatti svg{width:8mm;height:8mm;padding:1.8mm;border-radius:1.5mm}
-.secondo .piano{padding:7mm 0 0}.presenta{grid-template-columns:1fr 1fr;gap:9mm;margin-bottom:6mm;padding-inline:5mm}.presenta h2{font-size:31pt}.intro{font-size:10pt}
-.comprende .capi,.comprende .riga{grid-template-columns:7mm 33mm minmax(0,1fr);padding:2.7mm 4mm}.comprende .riga .corpo{grid-column:auto;margin:0}.comprende .riga h3{font-size:12pt}.comprende .punti{grid-template-columns:repeat(3,1fr);gap:1.6mm 5mm}.comprende .corpo{font-size:9pt;line-height:1.35}.corpo .schizzi{grid-template-columns:repeat(4,1fr);gap:3mm}}
+.secondo .piano{padding:3mm 0 0}.presenta{grid-template-columns:1fr 1fr;gap:9mm;margin-bottom:4mm;padding-inline:5mm}.presenta h2{font-size:31pt}.intro{font-size:10pt}
+.comprende .capi,.comprende .riga{grid-template-columns:7mm 28mm minmax(0,1fr);column-gap:3mm;padding:2.1mm 4mm}.comprende .riga .corpo{grid-column:auto;margin:0}.comprende .riga h3{font-size:11pt}.comprende .punti{grid-template-columns:repeat(3,1fr);gap:1.2mm 4mm}.comprende .corpo{font-size:8.8pt;line-height:1.3}.icona{width:6mm;height:6mm;padding:1.3mm;border-radius:1.5mm}.comprende .punti>div{grid-template-columns:6mm minmax(0,1fr);gap:0 2mm}.comprende .corpo li:has(.icona){padding-left:8mm;min-height:6mm}.comprende .corpo li:has(.icona)+li{margin-top:.7mm}.corpo .schizzi{grid-template-columns:repeat(4,1fr);gap:3mm}}
