@@ -63,7 +63,7 @@ function pagina($p, $mappa = null, $errore = '') {
 </section>
 <section class="totale"<?= $attr('Totale') ?>>
   <p class="somma"><span>Totale<?php if ($can): ?> <small>primo anno di <?= h(annuali($d)) ?> compreso</small><?php endif ?></span><span><?= euro($p['totale']) ?></span></p>
-<?php if ($rate || $can): ?>  <dl class="quando"><?php if ($rate): ?><div><dt>Alla conferma</dt><dd><b><?= euro($a) ?></b>Acconto del <?= $d['acconto'] ?>%</dd></div><div><dt>A fine lavori</dt><dd><b><?= euro($p['totale'] - $a) ?></b>Saldo</dd></div><?php endif; if ($can): ?><div class="anno"><dt>Dal secondo anno</dt><dd><b><?= euro($can) ?></b>all'anno, per <?= h(annuali($d)) ?></dd></div><?php endif ?></dl><?php endif ?>
+<?php if ($rate || $can): ?>  <dl class="quando"><?php if ($rate): ?><div><dt>Alla conferma</dt><dd><b><?= euro($a) ?></b>Acconto del <?= $d['acconto'] ?>%</dd></div><div><dt><?= ($sg = (int)($d['saldo_giorni'] ?? 0)) ? "Alla consegna o a $sg giorni" : 'A fine lavori' ?></dt><dd><b><?= euro($p['totale'] - $a) ?></b>Saldo<?= $sg ? ', vale la prima data' : '' ?></dd></div><?php endif; if ($can): ?><div class="anno"><dt>Dal secondo anno</dt><dd><b><?= euro($can) ?></b>all'anno, per <?= h(annuali($d)) ?></dd></div><?php endif ?></dl><?php endif ?>
 <?php if ($d['nota_prezzi'] !== ''): ?>  <p class="nota"><?= inline($d['nota_prezzi']) ?></p><?php endif ?>
 </section>
 <div class="sotto">

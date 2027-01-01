@@ -72,6 +72,7 @@ function pulisci($in) {
     $d = ['sezioni' => [], 'voci' => []];
     foreach (['intro' => 4000, 'nota_prezzi' => 1000, 'causale' => 200, 'termini' => 6000, 'pagamento' => 3000] as $k => $n) $d[$k] = $t($in[$k] ?? '', $n);
     $d['acconto'] = max(0, min(100, (int)($in['acconto'] ?? 50)));
+    $d['saldo_giorni'] = max(0, min(365, (int)($in['saldo_giorni'] ?? 0))); // 0 = a fine lavori
     foreach (array_slice((array)($in['sezioni'] ?? []), 0, 30) as $s) if ($t($s['titolo'] ?? '', 200) !== '') $d['sezioni'][] = ['titolo' => $t($s['titolo'], 200), 'testo' => $t($s['testo'] ?? '', 8000)];
     foreach (array_slice((array)($in['voci'] ?? []), 0, 40) as $v) if ($t($v['nome'] ?? '', 200) !== '') $d['voci'][] = ['nome' => $t($v['nome'], 200), 'testo' => $t($v['testo'] ?? '', 5000), 'prezzo' => numero($v['prezzo'] ?? 0), 'omaggio' => !empty($v['omaggio']), 'annuale' => !empty($v['annuale'])];
     return $d;
@@ -97,7 +98,7 @@ function dati_crm($p) {
     foreach ($d['sezioni'] as $s) { $v = []; foreach (explode("\n", $s['testo']) as $r) if (trim($r) !== '') $v[] = $piano(preg_replace('~^\s*[-•]\s+~u', '', $r)); $att[] = ['titolo' => titolo_piano($s['titolo']), 'voci' => $v]; }
     return ['numero' => sprintf('%03d', $p['id']) . '/' . substr($p['data'], 0, 4), 'cliente' => $p['cliente'], 'titolo' => titolo_piano($p['oggetto']), 'stato' => scaduto($p) ? 'scaduto' : $p['stato'],
         'data' => $p['data'], 'valido_fino_al' => $p['scade'], 'accettato_il' => $p['accettazione'] ? json_decode($p['accettazione'], true)['quando'] : null, 'valuta' => 'EUR', 'totale' => (float)$p['totale'],
-        'acconto' => (float)$ac, 'saldo' => round($p['totale'] - $ac, 2), 'canone_annuale_dal_secondo_anno' => (float)canone($d),
+        'acconto' => (float)$ac, 'saldo' => round($p['totale'] - $ac, 2), 'saldo_entro_giorni' => ($d['saldo_giorni'] ?? 0) ?: null, 'canone_annuale_dal_secondo_anno' => (float)canone($d),
         'voci' => array_map(fn($v) => ['nome' => $v['nome'], 'descrizione' => $piano($v['testo']), 'prezzo' => $v['omaggio'] ? 0.0 : ($v['prezzo'] > 0 ? (float)$v['prezzo'] : null), 'tipo' => $v['omaggio'] ? 'omaggio' : ($v['prezzo'] > 0 ? 'prezzo' : 'da_quotare'), 'annuale' => !empty($v['annuale'])], $d['voci']),
         'attivita' => $att, 'link' => indirizzo($p)];
 }
