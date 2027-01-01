@@ -6,10 +6,16 @@
   document.querySelectorAll('[data-evento]').forEach(function (a) { a.addEventListener('click', function () { ev(a.dataset.evento); }); });
   var f = document.querySelector('.accetta form');
   if (f) { f.addEventListener('input', function () { ev('Ha iniziato a compilare'); }); f.addEventListener('submit', function () { ev('Ha premuto Accetta'); }); }
-  // indice: evidenzia la parte che si sta leggendo
-  var voci = Array.from(document.querySelectorAll('.indice a')), mete = voci.map(function (a) { return document.getElementById(a.hash.slice(1)); });
-  function qui() { var k = 0; mete.forEach(function (m, i) { if (m && m.getBoundingClientRect().top < innerHeight * .4) k = i; }); voci.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
-  if (voci.length) { addEventListener('scroll', qui, { passive: true }); qui(); }
+  // barra in alto: nome della parte che si sta leggendo, avanzamento e indice
+  var voci = Array.from(document.querySelectorAll('.guida a[href^="#"]')).filter(function (a) { return a.closest('ol'); }), nome = document.querySelector('[data-qui]'), menu = document.querySelector('.guida details');
+  function qui() {
+    var k = -1; voci.forEach(function (a, i) { var m = document.getElementById(a.hash.slice(1)); if (m && m.getBoundingClientRect().top < innerHeight * .4) k = i; });
+    voci.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    nome.textContent = k < 0 ? 'Indice' : voci[k].textContent;
+    var g = menu.parentNode.parentNode; g.classList.toggle('attaccata', g.getBoundingClientRect().top <= 0);
+    g.style.setProperty('--letto', Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
+  }
+  if (nome) { addEventListener('scroll', qui, { passive: true }); qui(); document.addEventListener('click', function (e) { if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false; }); menu.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu.open = false; menu.firstElementChild.focus(); } }); }
   if (!url) { invia = function () {}; return; }
 
   var id = Array.from(crypto.getRandomValues(new Uint8Array(8)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');

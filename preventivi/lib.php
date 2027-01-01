@@ -76,8 +76,9 @@ function pulisci($in) {
     foreach (array_slice((array)($in['voci'] ?? []), 0, 40) as $v) if ($t($v['nome'] ?? '', 200) !== '') $d['voci'][] = ['nome' => $t($v['nome'], 200), 'testo' => $t($v['testo'] ?? '', 5000), 'prezzo' => numero($v['prezzo'] ?? 0), 'omaggio' => !empty($v['omaggio']), 'annuale' => !empty($v['annuale'])];
     return $d;
 }
-// il totale è una tantum: i canoni annuali restano separati, così non entrano in acconto e saldo
-function totale($d) { return array_sum(array_map(fn($v) => $v['omaggio'] || !empty($v['annuale']) ? 0 : $v['prezzo'], $d['voci'])); }
+// il totale comprende il primo anno dei servizi annuali; canone() è quanto si paga dal secondo anno
+function totale($d) { return array_sum(array_map(fn($v) => $v['omaggio'] ? 0 : $v['prezzo'], $d['voci'])); }
+function annuali($d) { $n = array_values(array_map(fn($v) => mb_strtolower(mb_substr($v['nome'], 0, 1)) . mb_substr($v['nome'], 1), array_filter($d['voci'], fn($v) => !$v['omaggio'] && !empty($v['annuale'])))); $u = array_pop($n); return $n ? implode(', ', $n) . ' e ' . $u : (string)$u; }
 function canone($d) { return array_sum(array_map(fn($v) => !$v['omaggio'] && !empty($v['annuale']) ? $v['prezzo'] : 0, $d['voci'])); }
 function crea_o_salva($in, $id = 0) {
     $d = pulisci($in); $data = preg_match('~^\d{4}-\d\d-\d\d$~', $in['data'] ?? '') ? $in['data'] : date('Y-m-d');

@@ -119,7 +119,7 @@ if ($az !== '') vai($qui);
 $s = statistiche($p); $n = count($s['visite']); $url = indirizzo($p); $acc = $p['accettazione'] ? json_decode($p['accettazione'], true) : null;
 $bt = fn($a, $t, $st = '', $cl = 'leggero') => '<form method="post" action="' . $qui . '/' . $a . '">' . campo_csrf() . ($st ? '<input type="hidden" name="stato" value="' . $st . '">' : '') . '<button class="' . $cl . '">' . $t . '</button></form>';
 guscio($p['cliente']);
-echo '<div class="capo"><div><p>' . etichetta($p) . ' ' . h($p['cliente']) . '</p><h1>' . titolo($p['oggetto']) . '</h1><p><b>' . euro($p['totale']) . '</b>' . (canone($d) ? ' più ' . euro(canone($d)) . " all'anno" : '') . ', valido fino al ' . giorno($p['scade']) . '</p></div></div><div class="azioni">';
+echo '<div class="capo"><div><p>' . etichetta($p) . ' ' . h($p['cliente']) . '</p><h1>' . titolo($p['oggetto']) . '</h1><p><b>' . euro($p['totale']) . '</b>' . (canone($d) ? ', poi ' . euro(canone($d)) . " all'anno dal secondo" : '') . ', valido fino al ' . giorno($p['scade']) . '</p></div></div><div class="azioni">';
 if ($p['stato'] === 'bozza') echo $bt('stato', 'Pubblica il link', 'pubblicato', 'pieno');
 echo '<a class="leggero" href="' . h($url) . '" target="_blank" rel="noopener">' . ($p['stato'] === 'bozza' ? 'Anteprima' : 'Apri') . '</a>';
 if ($p['stato'] !== 'accettato' && !$acc) echo '<a class="leggero" href="' . $qui . '/modifica">Modifica</a>';
