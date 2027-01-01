@@ -61,11 +61,11 @@ function pagina($p, $mappa = null, $errore = '') {
   <section class="riga voce"<?= $attr('Voce: ' . $v['nome']) ?>><span class="n"><?= sprintf('%02d', $i + 1) ?></span><div><h3><?= h($v['nome']) ?></h3><div class="corpo"><?= testo($v['testo']) ?></div></div><p class="durata"><?= empty($v['annuale']) ? 'Una tantum' : 'Primo anno' ?></p><p class="prezzo"><?= $v['omaggio'] ? 'Omaggio' : ($v['prezzo'] > 0 ? euro($v['prezzo']) : 'Da quotare') ?></p></section>
 <?php endforeach ?>
 </section>
-<div class="conti">
-  <div class="dovuto"><?php if ($rate): ?><p>Acconto del <?= $d['acconto'] ?>% alla conferma</p><b><?= euro($a) ?></b><p class="poi">Saldo a fine lavori: <strong><?= euro($p['totale'] - $a) ?></strong></p><?php endif ?></div>
-  <section class="totale"<?= $attr('Totale') ?>><?php if ($can): ?><p class="parziale"><span>Una tantum</span><span><?= euro($p['totale'] - $can) ?></span></p><p class="parziale"><span>Primo anno di <?= h(annuali($d)) ?></span><span><?= euro($can) ?></span></p><?php endif ?>
-    <p class="somma"><span>Totale</span><span><?= euro($p['totale']) ?></span></p><?php if ($can): ?><p class="canone">Comprende il primo anno di <?= h(annuali($d)) ?>. Dal secondo anno: <?= euro($can) ?> all'anno.</p><?php endif; if ($d['nota_prezzi'] !== ''): ?><p class="nota"><?= inline($d['nota_prezzi']) ?></p><?php endif ?></section>
-</div>
+<section class="totale"<?= $attr('Totale') ?>>
+  <p class="somma"><span>Totale<?php if ($can): ?> <small>primo anno di <?= h(annuali($d)) ?> compreso</small><?php endif ?></span><span><?= euro($p['totale']) ?></span></p>
+<?php if ($rate || $can): ?>  <dl class="quando"><?php if ($rate): ?><div><dt>Alla conferma</dt><dd><b><?= euro($a) ?></b>Acconto del <?= $d['acconto'] ?>%</dd></div><div><dt>A fine lavori</dt><dd><b><?= euro($p['totale'] - $a) ?></b>Saldo</dd></div><?php endif; if ($can): ?><div class="anno"><dt>Dal secondo anno</dt><dd><b><?= euro($can) ?></b>all'anno, per <?= h(annuali($d)) ?></dd></div><?php endif ?></dl><?php endif ?>
+<?php if ($d['nota_prezzi'] !== ''): ?>  <p class="nota"><?= inline($d['nota_prezzi']) ?></p><?php endif ?>
+</section>
 <div class="sotto">
   <section id="pagamento"<?= $attr('Pagamento') ?>><h2>Pagamento</h2><?php if (imp('iban')): ?>
     <dl class="banca"><div><dt>IBAN</dt><dd><?= h(trim(chunk_split(str_replace(' ', '', imp('iban')), 4, ' '))) ?></dd></div><div><dt>Beneficiario</dt><dd><?= h(imp('beneficiario')) ?></dd></div><?php if ($d['causale'] !== ''): ?><div><dt>Causale</dt><dd><?= h($d['causale']) ?></dd></div><?php endif ?></dl><?php endif ?>
