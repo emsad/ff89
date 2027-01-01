@@ -14,6 +14,21 @@ function modelli() {
                 ['nome' => 'Presentazione aziendale', 'testo' => "**Formato:** A4 orizzontale\n**Utilizzo:** digitale e cartaceo\n\n- Progettazione del layout (griglia, tipografia, colori)\n- Integrazione di loghi, icone e immagini", 'prezzo' => 0, 'omaggio' => false],
                 ['nome' => 'Carta intestata', 'testo' => 'Modello Word modificabile, coordinato con gli altri materiali.', 'prezzo' => 0, 'omaggio' => true]],
         ]),
+        'etichette' => ['nome' => 'Etichette prodotto'] + array_merge($b, [
+            'oggetto' => 'Etichette per *nome marchio*',
+            'intro' => "Questo preventivo riguarda la grafica delle etichette da stampare sulle scatole dei prodotti **NOME MARCHIO**.\n\nIl prezzo è per prodotto e comprende l'adattamento ai suoi formati, fino a 3.",
+            'sezioni' => [
+                ['titolo' => "Progettazione *grafica*", 'testo' => "- **Grafica dell'etichetta:** composizione su misura, coerente con il marchio.\n- **Impaginazione su fustella:** testi, loghi, codici e simboli inseriti nella fustella fornita.\n- **Linea coordinata:** le etichette si riconoscono come parte della stessa famiglia.\n- **Declinazione nei formati:** fino a 3 formati per ogni prodotto."],
+                ['titolo' => "File per la *stampa*", 'testo' => "- **PDF per la stampa:** con abbondanze, tracciato della fustella e colori corretti.\n- **Anteprima digitale:** immagine dell'etichetta da approvare prima della stampa."],
+                ['titolo' => "Cosa *serve*", 'testo' => "- **Fustelle:** i tracciati di ogni formato, forniti dallo stampatore.\n- **Testi definitivi:** ingredienti, avvertenze e diciture di legge, già verificati dal cliente.\n- **Marchio e immagini:** logo vettoriale e foto in alta risoluzione."],
+                ['titolo' => "Tempi e *modalità*", 'testo' => "- 2 cicli di revisioni inclusi per ogni prodotto.\n- La stampa non è compresa.\n- I formati oltre il terzo e le modifiche dopo l'approvazione si quotano a parte.\n- Ogni nuovo prodotto della stessa linea: € 250, alle stesse condizioni."],
+            ],
+            'voci' => [
+                ['nome' => "Etichetta prodotto 1", 'testo' => "Grafica e declinazione fino a 3 formati.", 'prezzo' => 250, 'omaggio' => false],
+                ['nome' => "Etichetta prodotto 2", 'testo' => "Grafica e declinazione fino a 3 formati.", 'prezzo' => 250, 'omaggio' => false],
+            ],
+            'pagamento' => "Tramite bonifico bancario. L'acconto si versa alla conferma dell'incarico, il saldo a lavoro concluso, prima della consegna dei file per la stampa.", 'causale' => 'Etichette nome marchio',
+        ]),
         'vuoto' => ['nome' => 'Vuoto'] + $b,
     ];
 }
