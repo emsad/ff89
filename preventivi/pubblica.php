@@ -58,7 +58,7 @@ function pagina($p, $mappa = null, $errore = '') {
 <section class="tabella" id="investimento"><h2 class="nascosto">Investimento</h2>
   <div class="capi" aria-hidden="true"><span>N.</span><span>Descrizione</span><span>Durata</span><span>Importo</span></div>
 <?php foreach ($d['voci'] as $i => $v): ?>
-  <section class="riga voce"<?= $attr('Voce: ' . $v['nome']) ?>><span class="n"><?= sprintf('%02d', $i + 1) ?></span><div><h3><?= h($v['nome']) ?></h3><div class="corpo"><?= testo($v['testo']) ?></div></div><p class="durata"><?= empty($v['annuale']) ? 'Una tantum' : 'Primo anno' ?></p><p class="prezzo"><?= $v['omaggio'] ? 'Omaggio' : euro($v['prezzo']) ?></p></section>
+  <section class="riga voce"<?= $attr('Voce: ' . $v['nome']) ?>><span class="n"><?= sprintf('%02d', $i + 1) ?></span><div><h3><?= h($v['nome']) ?></h3><div class="corpo"><?= testo($v['testo']) ?></div></div><p class="durata"><?= empty($v['annuale']) ? 'Una tantum' : 'Primo anno' ?></p><p class="prezzo"><?= $v['omaggio'] ? 'Omaggio' : ($v['prezzo'] > 0 ? euro($v['prezzo']) : 'Da quotare') ?></p></section>
 <?php endforeach ?>
 </section>
 <div class="conti">
