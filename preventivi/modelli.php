@@ -6,18 +6,6 @@ const NOTA = 'I prezzi indicati sono finali e non soggetti a IVA o altri costi a
 function modelli() {
     $b = ['cliente' => '', 'oggetto' => '', 'intro' => '', 'sezioni' => [], 'voci' => [], 'nota_prezzi' => NOTA, 'acconto' => 50, 'pagamento' => 'Tramite bonifico bancario.', 'causale' => '', 'termini' => TERMINI];
     return [
-        'sito' => ['nome' => 'Sito web'] + array_merge($b, [
-            'oggetto' => 'Il tuo nuovo *sito web*',
-            'intro' => "In questa pagina trovi nel dettaglio le attività per la creazione del sito web.\n\nL'obiettivo è una soluzione grafica curata, facile da gestire e ottimizzata per tutti i dispositivi, con una resa professionale e coerente.",
-            'sezioni' => [
-                ['titolo' => 'Analisi e *strategia*', 'testo' => "- **Analisi della concorrenza:** studio dei competitor per differenziarsi.\n- **Definizione degli obiettivi:** cosa deve portare il sito (contatti, vendite, immagine).\n- **Pubblico:** a chi parla il sito e cosa cerca chi lo visita."],
-                ['titolo' => 'Progettazione e *grafica*', 'testo' => "- **Bozze:** prototipi visivi per vedere la struttura prima dello sviluppo.\n- **Esperienza utente:** navigazione semplice e intuitiva.\n- **Interfaccia:** grafica moderna, coerente con il brand.\n- **Accessibilità:** il sito deve essere usabile da tutti."],
-                ['titolo' => 'Prestazioni e *SEO*', 'testo' => "- **Velocità:** immagini e codice ottimizzati, controllo dei Core Web Vitals.\n- **Dispositivi:** adattamento a telefono e tablet.\n- **SEO on-page:** titoli, descrizioni, indirizzi, immagini e contenuti.\n- **SEO tecnica:** dati strutturati, sitemap, robots.txt e link interni."],
-                ['titolo' => 'Test e *messa online*', 'testo' => "- Prove su Chrome, Firefox, Safari ed Edge.\n- Controllo su telefono, tablet e computer.\n- Correzione dei problemi e backup completo prima della pubblicazione."],
-                ['titolo' => 'Tempi e *modalità*', 'testo' => "- Consegna entro 30 giorni lavorativi dall'avvio e dalla ricezione di tutti i materiali.\n- 2 cicli di revisioni inclusi.\n- Eventuali licenze premium sono da quotare a parte e intestate al cliente."],
-            ],
-            'voci' => [['nome' => 'Realizzazione sito web', 'testo' => "Tutte le attività elencate, dall'analisi iniziale alla messa online.", 'prezzo' => 0, 'omaggio' => false]],
-        ]),
         'grafica' => ['nome' => 'Materiali grafici'] + array_merge($b, [
             'oggetto' => 'I tuoi *materiali grafici*',
             'intro' => 'Il preventivo comprende progettazione e realizzazione dei materiali richiesti: analisi del brief, ricerca visiva coerente con il brand, impaginazione, scelta tipografica, immagini e consegna dei file nei formati richiesti.',
@@ -28,4 +16,38 @@ function modelli() {
         ]),
         'vuoto' => ['nome' => 'Vuoto'] + $b,
     ];
+}
+
+/* ---------- Pacchetto sito web: base IdeaCamino (accettato a ottobre 2026), siti sviluppati in codice ---------- */
+const SITO_BASE = 1500; // prezzo minimo deciso da Fabio, 01/01/2027
+const SITO_GIORNI = 45;
+// prezzi presi dai preventivi passati; null = da decidere ogni volta
+function extra_sito() {
+    return [
+        'hosting' => ['nome' => 'Hosting', 'prezzo' => 150, 'annuale' => true, 'testo' => 'Spazio web su cui ospitare il sito.'],
+        'assistenza' => ['nome' => 'Assistenza continuativa', 'prezzo' => 500, 'annuale' => true, 'testo' => "- **Aggiornamenti tecnici:** controllo costante di sicurezza, compatibilità e prestazioni.\n- **Controllo grafico:** verifica ogni tre mesi di layout, immagini e resa su telefono e tablet, con le correzioni necessarie.\n- **Supporto via email:** risposta entro 48 ore lavorative per piccoli aggiustamenti e richieste non urgenti."],
+        'blog' => ['nome' => 'Area blog', 'prezzo' => null, 'annuale' => false, 'testo' => 'Pagina elenco e pagina articolo, per pubblicare contenuti e farsi trovare su Google.'],
+        'testi' => ['nome' => 'Revisione dei testi', 'prezzo' => null, 'annuale' => false, 'testo' => 'Revisione dei contenuti forniti, per renderli chiari, informativi e convincenti.'],
+        'linkedin' => ['nome' => 'Template LinkedIn', 'prezzo' => 300, 'annuale' => false, 'testo' => 'Tre template Canva coordinati con il sito: post singolo, carosello e citazione.'],
+    ];
+}
+// $f: cliente, sito, tipo (nuovo|restyling), prezzo, giorni, pagine, extra[chiave]=prezzo
+function pacchetto_sito($f) {
+    $s = fn($k, $d = '') => trim(is_scalar($f[$k] ?? null) ? (string)$f[$k] : '') ?: $d;
+    $re = $s('tipo') === 'restyling'; $nome = str_replace('*', '', $s('sito', $s('cliente'))); $ex = is_array($f['extra'] ?? null) ? $f['extra'] : [];
+    $giorni = max(1, min(365, (int)$s('giorni', SITO_GIORNI)));
+    $sez = [
+        ['titolo' => 'Analisi e *strategia*', 'testo' => ($re ? "- **Analisi del sito attuale:** criticità e punti di forza da cui partire.\n" : '') . "- **Analisi della concorrenza:** studio dei competitor per individuare le soluzioni migliori e differenziarsi.\n- **Definizione degli obiettivi:** cosa deve portare il sito (contatti, vendite, immagine).\n- **Pubblico di riferimento:** chi visita il sito, cosa cerca e come guidarlo."],
+        ['titolo' => 'Progettazione *grafica*', 'testo' => "- **Bozze e prototipi:** la struttura del sito si vede e si approva prima dello sviluppo.\n- **Esperienza utente (UX):** navigazione intuitiva, che accompagna il visitatore all'azione.\n- **Interfaccia (UI):** grafica moderna e su misura, coerente con il brand.\n- **Accessibilità e usabilità:** controlli perché il sito sia navigabile da tutti."],
+        ['titolo' => 'Sviluppo *su misura*', 'testo' => "- **Codice dedicato:** il sito è sviluppato in codice, senza temi preconfezionati e senza plugin da aggiornare.\n- **Velocità di caricamento:** struttura leggera e immagini ottimizzate.\n- **Telefono e tablet:** ogni pagina è adattata a tutti i dispositivi."],
+        ['titolo' => 'SEO e *motori di ricerca*', 'testo' => "- **SEO on-page:** titoli, meta description, immagini e contenuti ottimizzati.\n- **Indirizzi delle pagine:** URL chiari e leggibili.\n- **Core Web Vitals:** interventi per migliorare i punteggi di Google PageSpeed.\n- **Link interni:** una gerarchia logica che facilita l'indicizzazione.\n- **SEO tecnica:** dati strutturati, sitemap XML e robots.txt."],
+        ['titolo' => 'Test e *messa online*', 'testo' => "- **Browser:** verifica su Chrome, Firefox, Safari ed Edge.\n- **Dispositivi:** controllo su telefono, tablet e computer.\n- **Correzioni:** risoluzione dei problemi prima della pubblicazione.\n- **Backup:** copia completa prima della messa online."],
+        ['titolo' => 'Tempi e *modalità*', 'testo' => "- Consegna entro $giorni giorni lavorativi dall'avvio del progetto e dalla ricezione di tutti i materiali.\n- 2 cicli di revisioni inclusi.\n- " . (isset($ex['hosting']) ? 'Dominio' : 'Dominio, hosting') . " ed eventuali servizi o licenze a pagamento di terzi sono a parte e intestati al cliente.\n- " . (isset($ex['assistenza']) ? "Le modifiche dopo la consegna sono seguite con l'assistenza continuativa; i lavori più ampi si quotano a parte." : 'Le modifiche dopo la consegna si quotano a parte.')],
+    ];
+    if ($s('pagine') !== '') array_splice($sez, 1, 0, [['titolo' => 'Le pagine del *sito*', 'testo' => implode("\n", array_map(fn($r) => '- ' . ltrim(trim($r), '-• '), array_filter(preg_split('~[\n,]+~', $s('pagine')), fn($r) => trim($r) !== '')))]]);
+    $voci = [['nome' => ($re ? 'Restyling' : 'Realizzazione') . ' sito web', 'testo' => "Tutte le attività elencate, dall'analisi iniziale alla messa online.", 'prezzo' => $s('prezzo', SITO_BASE), 'omaggio' => false]];
+    foreach (extra_sito() as $k => $e) if (isset($ex[$k])) $voci[] = ['nome' => $e['nome'], 'testo' => $e['testo'], 'prezzo' => is_scalar($ex[$k]) ? $ex[$k] : 0, 'annuale' => $e['annuale']];
+    return ['cliente' => $s('cliente'), 'oggetto' => ($re ? 'Nuova immagine per ' : 'Sito web per ') . "*$nome*",
+        'intro' => ($re ? "Questa pagina illustra nel dettaglio le attività per il restyling del sito web **$nome**." : "Questa pagina illustra nel dettaglio le attività per la creazione del sito web **$nome**.") . "\n\nL'obiettivo è una soluzione grafica curata, veloce e ottimizzata per tutti i dispositivi, con una resa professionale e coerente.",
+        'sezioni' => $sez, 'voci' => $voci, 'nota_prezzi' => NOTA, 'acconto' => 50, 'pagamento' => "Tramite bonifico bancario. L'acconto si versa alla conferma dell'incarico, il saldo a lavoro concluso, prima della messa online.", 'causale' => ($re ? 'Restyling' : 'Sviluppo') . " sito $nome", 'termini' => TERMINI];
 }

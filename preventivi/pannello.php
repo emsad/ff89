@@ -81,10 +81,24 @@ function editor($t, $p, $d, $az) {
     fine_guscio();
 }
 function dal_form() { $r = json_decode((string)($_POST['righe'] ?? ''), true); if (!is_array($r)) { http_response_code(400); exit('Dati non validi: torna indietro e riprova.'); } return ['sezioni' => $r['sezioni'] ?? [], 'voci' => $r['voci'] ?? []] + $_POST; }
+if ($v === 'nuovo/sito') {
+    if ($post) {
+        $f = $_POST; $f['extra'] = array_intersect_key((array)($_POST['extra'] ?? []), array_filter((array)($_POST['usa'] ?? [])));
+        vai('/pannello/' . crea_o_salva(pacchetto_sito($f)));
+    }
+    guscio('Pacchetto sito web');
+    echo '<h1>Pacchetto <em>sito web</em></h1><p class="aiuto">Compila e il preventivo è pronto, con tutti i testi. Dopo puoi sempre modificarlo.</p>
+    <form method="post" id="pacchetto">' . campo_csrf() . '<div class="scheda griglia"><label>Cliente<input name="cliente" required maxlength="160" autofocus></label><label>Nome o indirizzo del sito<input name="sito" maxlength="120" placeholder="es. officinarossi.it"></label>
+    <fieldset class="scelte largo"><legend>Tipo di lavoro</legend><label class="spunta"><input type="radio" name="tipo" value="nuovo" checked>Sito nuovo</label><label class="spunta"><input type="radio" name="tipo" value="restyling">Restyling di un sito esistente</label></fieldset>
+    <label>Prezzo in €<input type="number" name="prezzo" required min="1" step="any" value="' . SITO_BASE . '"></label><label>Consegna in giorni lavorativi<input type="number" name="giorni" required min="1" max="365" value="' . SITO_GIORNI . '"></label><p class="avv largo" id="sotto-base" hidden>Sei sotto la tua base di 1.500 €.</p>
+    <label class="largo">Pagine previste (facoltativo)<input name="pagine" maxlength="1500" placeholder="Home, Chi siamo, Servizi, Contatti"></label></div><h2>Aggiunte</h2><div class="scheda">';
+    foreach (extra_sito() as $k => $e) echo '<div class="extra" data-extra' . ($e['annuale'] ? ' data-annuale="1"' : '') . '><label class="spunta"><input type="checkbox" name="usa[' . $k . ']" value="1"><span>' . h($e['nome']) . '</span></label><input type="number" name="extra[' . $k . ']" min="1" step="any" value="' . $e['prezzo'] . '" placeholder="€" aria-label="Prezzo ' . h($e['nome']) . '"><span>' . ($e['annuale'] ? "all'anno" : '') . '</span></div>';
+    echo '</div><p class="somma">Totale <b id="totale-pacchetto"></b></p><div class="barra"><button class="pieno">Crea il preventivo</button><a href="/pannello/nuovo">Annulla</a></div></form>'; fine_guscio(); exit;
+}
 if ($v === 'nuovo') {
     if ($post) vai('/pannello/' . crea_o_salva(dal_form()));
     $k = $_GET['modello'] ?? ''; $mm = modelli();
-    if (!is_string($k) || !isset($mm[$k])) { guscio('Nuovo'); echo '<h1>Da dove <em>parti?</em></h1><div class="modelli">'; foreach ($mm as $c => $x) echo '<a href="/pannello/nuovo?modello=' . $c . '"><b>' . h($x['nome']) . '</b><span>' . (count($x['sezioni']) ? count($x['sezioni']) . (count($x['sezioni']) === 1 ? ' parte' : ' parti') . ' già scritte, metti cliente e prezzo' : 'Scrivi tutto da zero') . '</span></a>'; echo '</div>'; fine_guscio(); exit; }
+    if (!is_string($k) || !isset($mm[$k])) { guscio('Nuovo'); echo '<h1>Da dove <em>parti?</em></h1><div class="modelli"><a href="/pannello/nuovo/sito"><b>Sito web</b><span>Pacchetto standard da ' . euro(SITO_BASE) . ': metti cliente e prezzo</span></a>'; foreach ($mm as $c => $x) echo '<a href="/pannello/nuovo?modello=' . $c . '"><b>' . h($x['nome']) . '</b><span>' . (count($x['sezioni']) ? count($x['sezioni']) . (count($x['sezioni']) === 1 ? ' parte' : ' parti') . ' già scritte, metti cliente e prezzo' : 'Scrivi tutto da zero') . '</span></a>'; echo '</div>'; fine_guscio(); exit; }
     editor('Nuovo *preventivo*', ['cliente' => '', 'oggetto' => $mm[$k]['oggetto'], 'data' => date('Y-m-d'), 'scade' => date('Y-m-d', strtotime('+15 days'))], $mm[$k], '/pannello/nuovo'); exit;
 }
 
@@ -105,7 +119,7 @@ if ($az !== '') vai($qui);
 $s = statistiche($p); $n = count($s['visite']); $url = indirizzo($p); $acc = $p['accettazione'] ? json_decode($p['accettazione'], true) : null;
 $bt = fn($a, $t, $st = '', $cl = 'leggero') => '<form method="post" action="' . $qui . '/' . $a . '">' . campo_csrf() . ($st ? '<input type="hidden" name="stato" value="' . $st . '">' : '') . '<button class="' . $cl . '">' . $t . '</button></form>';
 guscio($p['cliente']);
-echo '<div class="capo"><div><p>' . etichetta($p) . ' ' . h($p['cliente']) . '</p><h1>' . titolo($p['oggetto']) . '</h1><p><b>' . euro($p['totale']) . '</b>, valido fino al ' . giorno($p['scade']) . '</p></div></div><div class="azioni">';
+echo '<div class="capo"><div><p>' . etichetta($p) . ' ' . h($p['cliente']) . '</p><h1>' . titolo($p['oggetto']) . '</h1><p><b>' . euro($p['totale']) . '</b>' . (canone($d) ? ' più ' . euro(canone($d)) . " all'anno" : '') . ', valido fino al ' . giorno($p['scade']) . '</p></div></div><div class="azioni">';
 if ($p['stato'] === 'bozza') echo $bt('stato', 'Pubblica il link', 'pubblicato', 'pieno');
 echo '<a class="leggero" href="' . h($url) . '" target="_blank" rel="noopener">' . ($p['stato'] === 'bozza' ? 'Anteprima' : 'Apri') . '</a>';
 if ($p['stato'] !== 'accettato' && !$acc) echo '<a class="leggero" href="' . $qui . '/modifica">Modifica</a>';

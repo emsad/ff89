@@ -5,7 +5,7 @@ function testata($t, $css = 'stile', $extra = '') {
 }
 // $mappa = statistiche: colora le parti in base al tempo di lettura (solo pannello)
 function pagina($p, $mappa = null, $errore = '') {
-    $d = json_decode($p['dati'], true); $io = (bool)sessione(); $acc = $p['accettazione'] ? json_decode($p['accettazione'], true) : null;
+    $d = json_decode($p['dati'], true); $io = (bool)sessione(); $can = canone($d); $acc = $p['accettazione'] ? json_decode($p['accettazione'], true) : null;
     $attr = function ($n) use ($mappa) {
         $a = ' data-parte="' . h($n) . '"'; if (!$mappa) return $a;
         $x = $mappa['parti'][$n] ?? ['tempo' => 0, 'viste' => 0]; $k = round(.05 + .4 * $x['tempo'] / $mappa['max'], 3);
@@ -30,9 +30,9 @@ function pagina($p, $mappa = null, $errore = '') {
 <?php endforeach ?>
 <div class="investimento"><h2>Il tuo <em>investimento</em></h2>
 <?php foreach ($d['voci'] as $v): ?>
-  <section class="voce"<?= $attr('Voce: ' . $v['nome']) ?>><div><h3><?= h($v['nome']) ?></h3><div class="corpo"><?= testo($v['testo']) ?></div></div><p class="prezzo"><?= $v['omaggio'] ? 'Omaggio' : euro($v['prezzo']) ?></p></section>
+  <section class="voce"<?= $attr('Voce: ' . $v['nome']) ?>><div><h3><?= h($v['nome']) ?></h3><div class="corpo"><?= testo($v['testo']) ?></div></div><p class="prezzo"><?= $v['omaggio'] ? 'Omaggio' : euro($v['prezzo']) . (empty($v['annuale']) ? '' : '<small>all\'anno</small>') ?></p></section>
 <?php endforeach ?>
-  <section class="totale"<?= $attr('Totale') ?>><p>Totale</p><p class="cifra"><?= euro($p['totale']) ?></p><?php if ($d['nota_prezzi'] !== ''): ?><p class="nota"><?= inline($d['nota_prezzi']) ?></p><?php endif ?></section>
+  <section class="totale"<?= $attr('Totale') ?>><p>Totale</p><p class="cifra"><?= euro($p['totale']) ?></p><?php if ($can): ?><p class="canone">Più <?= euro($can) ?> all'anno per i servizi annuali, con pagamento anticipato.</p><?php endif; if ($d['nota_prezzi'] !== ''): ?><p class="nota"><?= inline($d['nota_prezzi']) ?></p><?php endif ?></section>
 </div>
 <section class="riga"<?= $attr('Pagamento') ?>><h2>Modalità di <em>pagamento</em></h2><div class="corpo">
 <?php $a = round($p['totale'] * $d['acconto'] / 100, 2); if ($d['acconto'] > 0 && $d['acconto'] < 100): ?>
@@ -53,7 +53,7 @@ function pagina($p, $mappa = null, $errore = '') {
     <label>Nome e cognome<input name="nome" required maxlength="120" autocomplete="name" value="<?= h($_POST['nome'] ?? '') ?>"></label>
     <label>Email<input name="email" type="email" required maxlength="160" autocomplete="email" value="<?= h($_POST['email'] ?? '') ?>"></label>
     <label class="largo">Azienda e partita IVA <small>(se le hai)</small><input name="azienda" maxlength="200" autocomplete="organization" value="<?= h($_POST['azienda'] ?? '') ?>"></label>
-    <label class="spunta largo"><input type="checkbox" name="ok" value="1" required><span>Accetto il preventivo di <b><?= euro($p['totale']) ?></b> e le condizioni riportate in questa pagina.</span></label>
+    <label class="spunta largo"><input type="checkbox" name="ok" value="1" required><span>Accetto il preventivo di <b><?= euro($p['totale']) ?></b><?= $can ? ', i servizi annuali da <b>' . euro($can) . "</b> all'anno" : '' ?> e le condizioni riportate in questa pagina.</span></label>
     <button class="pieno grande"<?= $io ? ' disabled' : '' ?>>Accetto il preventivo</button>
     <small class="largo">Salvo questi dati con data, ora e indirizzo IP, come prova della conferma.</small>
   </form>

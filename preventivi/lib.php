@@ -64,10 +64,12 @@ function pulisci($in) {
     foreach (['intro' => 4000, 'nota_prezzi' => 1000, 'causale' => 200, 'termini' => 6000, 'pagamento' => 3000] as $k => $n) $d[$k] = $t($in[$k] ?? '', $n);
     $d['acconto'] = max(0, min(100, (int)($in['acconto'] ?? 50)));
     foreach (array_slice((array)($in['sezioni'] ?? []), 0, 30) as $s) if ($t($s['titolo'] ?? '', 200) !== '') $d['sezioni'][] = ['titolo' => $t($s['titolo'], 200), 'testo' => $t($s['testo'] ?? '', 8000)];
-    foreach (array_slice((array)($in['voci'] ?? []), 0, 40) as $v) if ($t($v['nome'] ?? '', 200) !== '') $d['voci'][] = ['nome' => $t($v['nome'], 200), 'testo' => $t($v['testo'] ?? '', 5000), 'prezzo' => numero($v['prezzo'] ?? 0), 'omaggio' => !empty($v['omaggio'])];
+    foreach (array_slice((array)($in['voci'] ?? []), 0, 40) as $v) if ($t($v['nome'] ?? '', 200) !== '') $d['voci'][] = ['nome' => $t($v['nome'], 200), 'testo' => $t($v['testo'] ?? '', 5000), 'prezzo' => numero($v['prezzo'] ?? 0), 'omaggio' => !empty($v['omaggio']), 'annuale' => !empty($v['annuale'])];
     return $d;
 }
-function totale($d) { return array_sum(array_map(fn($v) => $v['omaggio'] ? 0 : $v['prezzo'], $d['voci'])); }
+// il totale è una tantum: i canoni annuali restano separati, così non entrano in acconto e saldo
+function totale($d) { return array_sum(array_map(fn($v) => $v['omaggio'] || !empty($v['annuale']) ? 0 : $v['prezzo'], $d['voci'])); }
+function canone($d) { return array_sum(array_map(fn($v) => !$v['omaggio'] && !empty($v['annuale']) ? $v['prezzo'] : 0, $d['voci'])); }
 function crea_o_salva($in, $id = 0) {
     $d = pulisci($in); $data = preg_match('~^\d{4}-\d\d-\d\d$~', $in['data'] ?? '') ? $in['data'] : date('Y-m-d');
     $scade = preg_match('~^\d{4}-\d\d-\d\d$~', $in['scade'] ?? '') ? $in['scade'] : date('Y-m-d', strtotime("$data +15 days"));
