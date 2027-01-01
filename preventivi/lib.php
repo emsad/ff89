@@ -98,9 +98,10 @@ function scaduto($p) { return $p['stato'] === 'pubblicato' && $p['scade'] < date
 // nomi delle parti tracciate, nell'ordine della pagina
 function parti($p) {
     $d = json_decode($p['dati'], true); $o = ['Apertura'];
-    foreach ($d['sezioni'] as $s) $o[] = titolo_piano($s['titolo']);
     foreach ($d['voci'] as $v) $o[] = 'Voce: ' . $v['nome'];
-    $o[] = 'Totale'; $o[] = 'Pagamento'; if ($d['termini'] !== '') $o[] = 'Condizioni'; $o[] = 'Accettazione';
+    $o[] = 'Totale'; $o[] = 'Pagamento'; if ($d['termini'] !== '') $o[] = 'Condizioni';
+    foreach ($d['sezioni'] as $s) $o[] = titolo_piano($s['titolo']);
+    $o[] = 'Accettazione';
     return array_values(array_unique($o));
 }
 function statistiche($p) {

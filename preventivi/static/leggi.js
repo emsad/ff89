@@ -12,7 +12,7 @@
     var k = -1; voci.forEach(function (a, i) { var m = document.getElementById(a.hash.slice(1)); if (m && m.getBoundingClientRect().top < innerHeight * .4) k = i; });
     voci.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     nome.textContent = k < 0 ? 'Indice' : voci[k].textContent;
-    var g = menu.parentNode.parentNode; g.classList.toggle('attaccata', g.getBoundingClientRect().top <= 0);
+    var g = menu.parentNode.parentNode;
     g.style.setProperty('--letto', Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
   }
   if (nome) { addEventListener('scroll', qui, { passive: true }); qui(); document.addEventListener('click', function (e) { if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false; }); menu.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu.open = false; menu.firstElementChild.focus(); } }); }
