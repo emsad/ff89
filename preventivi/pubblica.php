@@ -115,6 +115,7 @@ function registra($p) {
     if (sessione() || $p['stato'] === 'bozza') return;
     $j = json_decode(file_get_contents('php://input', false, null, 0, 20000), true);
     if (!is_array($j) || !preg_match('~^[a-f0-9]{16}$~', (string)($j['v'] ?? ''))) return;
+    if (q('SELECT 1 FROM ignorati WHERE vid=?', [$j['v']])->fetchColumn()) return; // visita cancellata, ma con la scheda ancora aperta
     $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
     if (preg_match('~bot|crawl|spider|preview|headless|facebookexternal~i', $ua) && !getenv('FF_CASA')) return;
     $noti = array_flip(parti($p)); $sez = [];

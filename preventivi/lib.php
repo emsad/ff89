@@ -18,6 +18,7 @@ function db() {
     CREATE TABLE IF NOT EXISTS visite(id INTEGER PRIMARY KEY, preventivo INTEGER REFERENCES preventivi(id) ON DELETE CASCADE, vid TEXT, inizio TEXT, ultimo TEXT, attivo REAL DEFAULT 0, scroll INTEGER DEFAULT 0, dispositivo TEXT, browser TEXT, sezioni TEXT, eventi TEXT, UNIQUE(preventivo, vid));
     CREATE TABLE IF NOT EXISTS impostazioni(chiave TEXT PRIMARY KEY, valore TEXT);
     CREATE TABLE IF NOT EXISTS sessioni(hash TEXT PRIMARY KEY, scade INTEGER);
+    CREATE TABLE IF NOT EXISTS ignorati(vid TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS tentativi(chi TEXT, quando INTEGER);");
     return $db;
 }
