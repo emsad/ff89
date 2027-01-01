@@ -6,6 +6,10 @@
   document.querySelectorAll('[data-evento]').forEach(function (a) { a.addEventListener('click', function () { ev(a.dataset.evento); }); });
   var f = document.querySelector('.accetta form');
   if (f) { f.addEventListener('input', function () { ev('Ha iniziato a compilare'); }); f.addEventListener('submit', function () { ev('Ha premuto Accetta'); }); }
+  // indice: evidenzia la parte che si sta leggendo
+  var voci = Array.from(document.querySelectorAll('.indice a')), mete = voci.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+  function qui() { var k = 0; mete.forEach(function (m, i) { if (m && m.getBoundingClientRect().top < innerHeight * .4) k = i; }); voci.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
+  if (voci.length) { addEventListener('scroll', qui, { passive: true }); qui(); }
   if (!url) { invia = function () {}; return; }
 
   var id = Array.from(crypto.getRandomValues(new Uint8Array(8)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');

@@ -17,30 +17,34 @@ function pagina($p, $mappa = null, $errore = '') {
     if ($mappa) echo '<div class="avviso">Mappa di lettura: più una parte è arancione, più è stata letta. <a href="/pannello/' . $p['id'] . '">Torna ai dati</a></div>';
     elseif ($io) echo '<div class="avviso">' . ($p['stato'] === 'bozza' ? 'Bozza: il cliente non la vede ancora.' : 'Sei tu: questa visita non viene contata.') . ' <a href="/pannello/' . $p['id'] . '">Vai al pannello</a></div>';
     ?>
-<header class="testa"><a class="marchio" href="https://fabiofregoni.com" target="_blank" rel="noopener"><img src="/static/logo.svg" alt="" width="34" height="28"><b>Fabio Fregoni</b></a><nav><button type="button" class="leggero" data-stampa>Salva in PDF</button><?php if ($p['stato'] === 'pubblicato' && !scaduto($p)): ?><a class="pieno" href="#accetta">Accetta</a><?php endif ?></nav></header>
-<main>
-<section class="apri"<?= $attr('Apertura') ?>>
+<div class="copertina"<?= $attr('Apertura') ?>>
+<header class="testa"><a class="marchio" href="https://fabiofregoni.com" target="_blank" rel="noopener"><img src="/static/logo.svg" alt="" width="34" height="28"><b>Fabio Fregoni</b></a><nav><button type="button" class="leggero" data-stampa>Salva in PDF</button><?php if ($p['stato'] === 'pubblicato' && !scaduto($p)): ?><a class="chiaro" href="#accetta">Accetta</a><?php endif ?></nav></header>
+<div class="apri">
+  <img class="segno" src="/static/logo.svg" alt="">
   <p class="per">Preventivo per <b><?= h($p['cliente']) ?></b></p>
-  <h1><?= titolo($p['oggetto']) ?></h1>
-  <div class="intro"><?= testo($d['intro']) ?></div>
-  <dl><div><dt>Data</dt><dd><?= giorno($p['data']) ?></dd></div><div><dt>Valido fino al</dt><dd><?= giorno($p['scade']) ?></dd></div><div><dt>Preparato da</dt><dd>Fabio Fregoni</dd></div></dl>
-</section>
-<?php foreach ($d['sezioni'] as $s): ?>
-<section class="riga"<?= $attr(titolo_piano($s['titolo'])) ?>><h2><?= titolo($s['titolo']) ?></h2><div class="corpo"><?= testo($s['testo']) ?></div></section>
+  <h1 style="--l:<?= max(10, ...array_map('mb_strlen', preg_split('~\s+~u', titolo_piano($p['oggetto'])))) ?>"><?= titolo($p['oggetto']) ?></h1>
+  <div class="sotto-titolo"><div class="intro"><?= testo($d['intro']) ?></div>
+  <dl><div><dt>Data</dt><dd><?= giorno($p['data']) ?></dd></div><div><dt>Valido fino al</dt><dd><?= giorno($p['scade']) ?></dd></div></dl></div>
+</div></div>
+<div class="foglio">
+<nav class="indice" aria-label="Contenuti"><ol><?php foreach ($d['sezioni'] as $i => $s): ?><li><a href="#p<?= $i + 1 ?>"><?= h(titolo_piano($s['titolo'])) ?></a></li><?php endforeach ?><li><a href="#investimento">Investimento</a></li><li><a href="#pagamento">Pagamento</a></li><?php if ($d['termini'] !== ''): ?><li><a href="#condizioni">Condizioni</a></li><?php endif ?><li><a href="#accetta">Conferma</a></li></ol></nav>
+<main>
+<?php foreach ($d['sezioni'] as $i => $s): ?>
+<section class="riga" id="p<?= $i + 1 ?>"<?= $attr(titolo_piano($s['titolo'])) ?>><h2><?= titolo($s['titolo']) ?></h2><div class="corpo"><?= testo($s['testo']) ?></div></section>
 <?php endforeach ?>
-<div class="investimento"><h2>Il tuo <em>investimento</em></h2>
+<div class="investimento" id="investimento"><h2>Il tuo <em>investimento</em></h2>
 <?php foreach ($d['voci'] as $v): ?>
   <section class="voce"<?= $attr('Voce: ' . $v['nome']) ?>><div><h3><?= h($v['nome']) ?></h3><div class="corpo"><?= testo($v['testo']) ?></div></div><p class="prezzo"><?= $v['omaggio'] ? 'Omaggio' : euro($v['prezzo']) . (empty($v['annuale']) ? '' : '<small>all\'anno</small>') ?></p></section>
 <?php endforeach ?>
   <section class="totale"<?= $attr('Totale') ?>><p>Totale</p><p class="cifra"><?= euro($p['totale']) ?></p><?php if ($can): ?><p class="canone">Più <?= euro($can) ?> all'anno per i servizi annuali, con pagamento anticipato.</p><?php endif; if ($d['nota_prezzi'] !== ''): ?><p class="nota"><?= inline($d['nota_prezzi']) ?></p><?php endif ?></section>
 </div>
-<section class="riga"<?= $attr('Pagamento') ?>><h2>Modalità di <em>pagamento</em></h2><div class="corpo">
+<section class="riga" id="pagamento"<?= $attr('Pagamento') ?>><h2>Modalità di <em>pagamento</em></h2><div class="corpo">
 <?php $a = round($p['totale'] * $d['acconto'] / 100, 2); if ($d['acconto'] > 0 && $d['acconto'] < 100): ?>
-  <div class="rate"><div><b><?= euro($a) ?></b><span>Acconto del <?= $d['acconto'] ?>% alla conferma</span></div><div><b><?= euro($p['totale'] - $a) ?></b><span>Saldo a fine lavori</span></div></div>
+  <div class="rate" style="--acconto:<?= $d['acconto'] ?>fr;--saldo:<?= 100 - $d['acconto'] ?>fr"><div><b><?= euro($a) ?></b><span>Acconto del <?= $d['acconto'] ?>% alla conferma</span></div><div><b><?= euro($p['totale'] - $a) ?></b><span>Saldo a fine lavori</span></div></div>
 <?php endif; echo testo($d['pagamento']); if (imp('iban')): ?>
   <dl class="banca"><div><dt>IBAN</dt><dd><?= h(imp('iban')) ?></dd></div><div><dt>Beneficiario</dt><dd><?= h(imp('beneficiario')) ?></dd></div><?php if ($d['causale'] !== ''): ?><div><dt>Causale</dt><dd><?= h($d['causale']) ?></dd></div><?php endif ?></dl>
 <?php endif ?></div></section>
-<?php if ($d['termini'] !== ''): ?><section class="riga"<?= $attr('Condizioni') ?>><h2>Termini e <em>condizioni</em></h2><div class="corpo"><?= testo($d['termini']) ?></div></section><?php endif ?>
+<?php if ($d['termini'] !== ''): ?><section class="riga" id="condizioni"<?= $attr('Condizioni') ?>><h2>Termini e <em>condizioni</em></h2><div class="corpo"><?= testo($d['termini']) ?></div></section><?php endif ?>
 <section class="accetta" id="accetta"<?= $attr('Accettazione') ?>>
 <?php if ($acc): ?>
   <h2>Preventivo <em>accettato</em></h2><p>Confermato da <b><?= h($acc['nome']) ?></b> il <?= giorno($acc['quando']) ?> alle <?= date('H:i', strtotime($acc['quando'])) ?>. Grazie, ti contatto io per partire.</p>
@@ -59,7 +63,7 @@ function pagina($p, $mappa = null, $errore = '') {
   </form>
 <?php endif ?>
 </section>
-</main>
+</main></div>
 <footer><p><a href="<?= h($wa) ?>" target="_blank" rel="noopener" data-evento="Ha aperto WhatsApp">Scrivimi su WhatsApp</a><a href="mailto:info@fabiofregoni.com" data-evento="Ha cliccato l'email">info@fabiofregoni.com</a><a href="tel:+393335387338" data-evento="Ha cliccato il telefono">333 538 7338</a></p><p>Fabio Fregoni · Via Mazzini, 25020 Poncarale (BS) · P.IVA 04573400985</p><p class="trasparenza">Vedo quando questa pagina viene aperta e quali parti vengono lette, così so cosa spiegarti meglio. Niente cookie e niente dati a terzi. <a href="https://fabiofregoni.com/privacy/" target="_blank" rel="noopener">Privacy</a></p></footer>
 <script src="/static/leggi.js?v=<?= filemtime(__DIR__ . '/static/leggi.js') ?>" data-traccia="<?= !$io && $p['stato'] !== 'bozza' ? '/' . $p['token'] . '/lettura' : '' ?>" defer></script>
 </body></html>

@@ -32,18 +32,27 @@ function titolo($s) { return preg_replace('~\*(.+?)\*~u', '<em>$1</em>', h($s));
 function titolo_piano($s) { return str_replace('*', '', (string)$s); }
 function inline($s) { return preg_replace('~\*\*(.+?)\*\*~u', '<strong>$1</strong>', h($s)); }
 // righe normali = paragrafi, "- " = elenco, "## " = sottotitolo, **grassetto**
+function elenco_html($v) {
+    $et = '~^\*\*(.+?):?\*\*:?\s+(.+)$~u';
+    if (count($v) > 1 && count(preg_grep($et, $v)) === count($v)) {
+        $o = '<dl class="punti">';
+        foreach ($v as $x) { preg_match($et, $x, $m); $o .= '<div><dt>' . h($m[1]) . '</dt><dd>' . inline(mb_strtoupper(mb_substr($m[2], 0, 1)) . mb_substr($m[2], 1)) . '</dd></div>'; }
+        return $o . '</dl>';
+    }
+    $brevi = count($v) > 2 && !array_filter($v, fn($x) => mb_strlen($x) > 34);
+    return '<ul' . ($brevi ? ' class="brevi"' : '') . '>' . implode('', array_map(fn($x) => '<li>' . inline($x) . '</li>', $v)) . '</ul>';
+}
 function testo($s) {
-    $o = ''; $li = false; $p = [];
-    $chiudi = function () use (&$o, &$p) { if ($p) { $o .= '<p>' . implode('<br>', $p) . '</p>'; $p = []; } };
+    $o = ''; $li = []; $p = [];
+    $chiudi = function () use (&$o, &$p, &$li) { if ($p) $o .= '<p>' . implode('<br>', $p) . '</p>'; if ($li) $o .= elenco_html($li); $p = $li = []; };
     foreach (explode("\n", str_replace("\r", '', (string)$s)) as $r) {
-        $r = trim($r); $e = preg_match('~^[-•]\s+(.*)$~u', $r, $m);
-        if ($li && !$e) { $o .= '</ul>'; $li = false; }
-        if ($e) { $chiudi(); if (!$li) { $o .= '<ul>'; $li = true; } $o .= '<li>' . inline($m[1]) . '</li>'; }
+        $r = trim($r);
+        if (preg_match('~^[-•]\s+(.*)$~u', $r, $m)) { if ($p) $chiudi(); $li[] = $m[1]; }
         elseif (strncmp($r, '## ', 3) === 0) { $chiudi(); $o .= '<h3>' . inline(substr($r, 3)) . '</h3>'; }
         elseif ($r === '') $chiudi();
-        else $p[] = inline($r);
+        else { if ($li) $chiudi(); $p[] = inline($r); }
     }
-    $chiudi(); return $o . ($li ? '</ul>' : '');
+    $chiudi(); return $o;
 }
 function euro($n) { $n = (float)$n; return "€\u{a0}" . number_format($n, fmod($n, 1) ? 2 : 0, ',', '.'); }
 function numero($s) { // "1.500,50" oppure 1500.5
